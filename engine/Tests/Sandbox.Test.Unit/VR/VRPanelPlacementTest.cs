@@ -7,10 +7,10 @@ namespace VRTests;
 public class VRPanelPlacementTest
 {
 	/// <summary>
-	/// The panel goes straight ahead along the head's yaw and keeps the head's heading, so its front faces the player.
+	/// The panel goes straight ahead along the head's yaw and its forward points back at the head, so the player sees its front.
 	/// </summary>
 	[TestMethod]
-	public void InFrontOfFollowsYaw()
+	public void InFrontOfFacesTheHead()
 	{
 		var head = new Transform( new Vector3( 10, 20, 64 ), new Angles( 0, 90, 0 ).ToRotation() );
 
@@ -19,7 +19,22 @@ public class VRPanelPlacementTest
 		Assert.AreEqual( 10f, placed.Position.x, 0.001f );
 		Assert.AreEqual( 80f, placed.Position.y, 0.001f );
 		Assert.AreEqual( 64f, placed.Position.z, 0.001f );
-		Assert.AreEqual( 90f, placed.Rotation.Yaw(), 0.01f );
+
+		var toHead = (head.Position - placed.Position).Normal;
+		Assert.AreEqual( 0f, Vector3.GetAngle( placed.Rotation.Forward, toHead ), 0.01f );
+	}
+
+	/// <summary>
+	/// Panel x runs along the panel's left, so with the panel facing the head it reads left to right for the player.
+	/// </summary>
+	[TestMethod]
+	public void InFrontOfReadsLeftToRight()
+	{
+		var head = new Transform( Vector3.Zero, new Angles( 0, 30, 0 ).ToRotation() );
+
+		var placed = VRPanelPlacement.InFrontOf( head, 60, 0 );
+
+		Assert.AreEqual( 0f, Vector3.GetAngle( placed.Rotation.Left, head.Rotation.Right ), 0.01f );
 	}
 
 	/// <summary>
@@ -137,7 +152,7 @@ public class VRPanelPlacementTest
 	}
 
 	/// <summary>
-	/// Each layer sits further along the panel's forward, away from the viewer, and keeps the panel's facing and scale.
+	/// Each layer sits further behind the panel's front, away from the viewer, and keeps the panel's facing and scale.
 	/// </summary>
 	[TestMethod]
 	public void LayerPushesAwayFromViewer()
@@ -149,7 +164,7 @@ public class VRPanelPlacementTest
 
 		Assert.AreEqual( placement.Position, first.Position );
 		Assert.AreEqual( 50f, third.Position.x, 0.01f );
-		Assert.AreEqual( 0.5f, third.Position.y, 0.01f );
+		Assert.AreEqual( -0.5f, third.Position.y, 0.01f );
 		Assert.AreEqual( 60f, third.Position.z, 0.01f );
 		Assert.AreEqual( 90f, third.Rotation.Yaw(), 0.1f );
 		Assert.AreEqual( 0.5f, third.UniformScale, 0.001f );

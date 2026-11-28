@@ -16,7 +16,7 @@ public partial class RootPanel
 	internal bool IsProjected => _projection.IsValid();
 
 	/// <summary>
-	/// Where the projected panel sits. Its middle is at the transform's position, facing the transform's forward.
+	/// Where the projected panel sits. Its middle is at the transform's position, and its front shows along the transform's forward.
 	/// </summary>
 	internal Transform ProjectedTransform => IsProjected ? _projection.Transform : Transform.Zero;
 
@@ -80,14 +80,15 @@ public partial class RootPanel
 
 	BBox ProjectedWorldBounds( Transform transform )
 	{
-		var right = transform.Rotation.Right;
+		// Panel x runs along the transform's left, which is the viewer's right when the panel faces them
+		var across = transform.Rotation.Left;
 		var down = transform.Rotation.Down;
 		var rect = _projectedBounds * transform.UniformScale * ScenePanelObject.ScreenToWorldScale;
 
-		var bounds = BBox.FromPositionAndSize( right * rect.Left + down * rect.Top );
-		bounds = bounds.AddPoint( right * rect.Left + down * rect.Bottom );
-		bounds = bounds.AddPoint( right * rect.Right + down * rect.Top );
-		bounds = bounds.AddPoint( right * rect.Right + down * rect.Bottom );
+		var bounds = BBox.FromPositionAndSize( across * rect.Left + down * rect.Top );
+		bounds = bounds.AddPoint( across * rect.Left + down * rect.Bottom );
+		bounds = bounds.AddPoint( across * rect.Right + down * rect.Top );
+		bounds = bounds.AddPoint( across * rect.Right + down * rect.Bottom );
 
 		return bounds + transform.Position;
 	}

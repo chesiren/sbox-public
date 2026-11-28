@@ -8,15 +8,15 @@ internal static class VRPanelPlacement
 {
 	/// <summary>
 	/// An upright transform <paramref name="distance"/> ahead of the head and <paramref name="drop"/> below eye level.
-	/// It faces the way the head does, which is how a world panel shows its front to the player.
+	/// It faces back at the head, since a world panel shows its front along its forward.
 	/// </summary>
 	public static Transform InFrontOf( Transform head, float distance, float drop )
 	{
 		// Only the yaw, so looking up or tilting the head doesn't tip the panel over
-		var rotation = new Angles( 0, head.Rotation.Yaw(), 0 ).ToRotation();
-		var position = head.Position + rotation.Forward * distance + Vector3.Down * drop;
+		var heading = new Angles( 0, head.Rotation.Yaw(), 0 ).ToRotation();
+		var position = head.Position + heading.Forward * distance + Vector3.Down * drop;
 
-		return new Transform( position, rotation );
+		return new Transform( position, new Angles( 0, head.Rotation.Yaw() + 180.0f, 0 ).ToRotation() );
 	}
 
 	/// <summary>
@@ -34,7 +34,8 @@ internal static class VRPanelPlacement
 	/// </summary>
 	public static Transform Layer( Transform placement, int index, float spacing )
 	{
-		return placement.WithPosition( placement.Position + placement.Rotation.Forward * (index * spacing) );
+		// A panel's forward points at the viewer, so further away is backward
+		return placement.WithPosition( placement.Position + placement.Rotation.Backward * (index * spacing) );
 	}
 
 	/// <summary>
