@@ -401,7 +401,7 @@ public partial class ProjectPublisher
 	static readonly string[] PlayerKeyValues = ["MinPlayers", "MaxPlayers", "RecommendedMinPlayers", "RecommendedMaxPlayers"];
 
 	/// <summary>
-	/// The workshop item's tags - its type, the ones picked (an addon's from its target game's addon types), an addon's target game, and a game's player settings
+	/// The workshop item's tags - its type, the ones picked (an addon's from its target game's addon types), an addon's target game, and a game's player settings and control modes
 	/// </summary>
 	async Task<IEnumerable<string>> BuildWorkshopTags()
 	{
@@ -430,7 +430,10 @@ public partial class ProjectPublisher
 		tags.AddRange( Project.Config.GetMetaOrDefault( WorkshopTagsMetaKey, Array.Empty<string>() ).Where( choices.Contains ).Take( MaxPickedWorkshopTags ) );
 
 		if ( WorkshopType == "game" )
+		{
 			tags.AddRange( PlayerTags( Project.Config ) );
+			tags.AddRange( ControlTags( Project.Config ) );
+		}
 
 		return tags.Distinct();
 	}
@@ -459,6 +462,21 @@ public partial class ProjectPublisher
 		if ( to > 1 || coop || versus ) tags.Add( "Multiplayer" );
 		if ( coop ) tags.Add( "Co-op" );
 		if ( versus ) tags.Add( "Versus" );
+
+		return tags;
+	}
+
+	/// <summary>
+	/// The VR tags a game's workshop item gets from its control modes, so VR games can be searched for on the Workshop
+	/// </summary>
+	public static List<string> ControlTags( ProjectConfig config )
+	{
+		var tags = new List<string>();
+		var modes = config.GetMetaOrDefault( "ControlModes", new ControlModeSettings() );
+
+		// A VR only game is a VR game too, so filtering on "VR" finds it
+		if ( modes.VR ) tags.Add( "VR" );
+		if ( modes.IsVROnly ) tags.Add( "VR Only" );
 
 		return tags;
 	}

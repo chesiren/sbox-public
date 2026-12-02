@@ -408,7 +408,7 @@ partial class PublishWizard
 
 			var note = $"Pick up to {ProjectPublisher.MaxPickedWorkshopTags}.";
 			if ( Project.Config.Type == "game" )
-				note += " Singleplayer, multiplayer, co-op and versus are added from the player settings.";
+				note += " Singleplayer, multiplayer, co-op and versus are added from the player settings, VR and VR Only from the control modes.";
 
 			PublishSection.AddNote( column, note );
 		}
