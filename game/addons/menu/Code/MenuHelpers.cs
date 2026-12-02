@@ -65,12 +65,37 @@ public static class MenuHelpers
 		_ = MenuUtility.RunGameLaunch( token => PlayGameAsync( package, map, via, source, fitChecked, openSetup, token ) );
 	}
 
+	/// <summary>
+	/// Why a game with these control modes can't be played with what we're on, headset or screen, or null if it can.
+	/// </summary>
+	public static string WhyCantPlayHere( ControlModeSettings modes )
+	{
+		// A game that ticked no control modes is taken as not made for VR
+		if ( Application.IsVR && modes?.VR != true ) return "This game can't be played in VR";
+		if ( !Application.IsVR && modes?.IsVROnly == true ) return "This game needs a VR headset";
+
+		return null;
+	}
+
+	/// <summary>
+	/// Why this game can't be played with what we're on, or null if it can. Needs the full package: search results have no meta.
+	/// </summary>
+	public static string WhyCantPlayHere( Package package ) => WhyCantPlayHere( package?.GetMeta<ControlModeSettings>( "ControlModes", null ) );
+
+	/// <summary>
+	/// Why this Workshop game can't be played with what we're on, or null if it can.
+	/// </summary>
+	public static string WhyCantPlayHere( Storage.QueryItem item ) => WhyCantPlayHere( item?.GetMeta<ControlModeSettings>( "ControlModes", null ) );
+
 	static async Task PlayGameAsync( Package package, string map, string via, Panel source, bool fitChecked, Action<Package> openSetup, CancellationToken token )
 	{
 		// List results (hover cards, shelves) come without the package's meta - LaunchMode, MaxPlayers,
 		// GameSettings - so get the full package before deciding how to launch it
 		if ( package.IsRemote )
 			package = await Package.FetchAsync( package.FullIdent, false ).WaitAsync( token ) ?? package;
+
+		if ( WhyCantPlayHere( package ) is not null )
+			return;
 
 		// Your party isn't what it's made for - say so, and only go on if you want to. On your own it always is, so
 		// its workshop item's only asked about for a party.
@@ -83,9 +108,6 @@ public static class MenuHelpers
 				return;
 		}
 
-		// VR-only game but not in VR
-		if ( package.Info.IsVrOnly && !Application.IsVR )
-			return;
 
 		var solo = IsSoloPartyLaunch( package );
 

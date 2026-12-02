@@ -46,7 +46,7 @@ public static class PlatformMenu
 		if ( CurrentId == 0 ) return WhyCantStart( Current );
 
 		if ( !MenuHelpers.HasAuthority ) return "Only the party leader can start a game";
-		if ( Details?.GetMeta<ControlModeSettings>( "ControlModes", null )?.IsVROnly == true && !Application.IsVR ) return "This game needs a VR headset";
+		if ( Details is not null && MenuHelpers.WhyCantPlayHere( Details ) is { } why ) return why;
 
 		return null;
 	}
@@ -54,7 +54,7 @@ public static class PlatformMenu
 	public static string WhyCantStart( Package game )
 	{
 		if ( !MenuHelpers.HasAuthority ) return "Only the party leader can start a game";
-		if ( game?.Info.IsVrOnly == true && !Application.IsVR ) return "This game needs a VR headset";
+		if ( game is not null && MenuHelpers.WhyCantPlayHere( game ) is { } why ) return why;
 
 		return null;
 	}

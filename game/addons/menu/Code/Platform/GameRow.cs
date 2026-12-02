@@ -20,6 +20,7 @@ public sealed class GameRow( string title, string icon, Func<Task<Storage.QueryI
 		var games = await find();
 		if ( games is null ) return;
 
+		games = games.Where( x => MenuHelpers.WhyCantPlayHere( x ) is null ).ToArray();
 		Games = games;
 		LoadArt( games );
 	}

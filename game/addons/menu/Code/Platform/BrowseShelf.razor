@@ -193,6 +193,11 @@
         // "Mine" is its own order. Keep the previous ranking for when the user switches back.
         if ( !Mine ) activeQuery.SortOrder = Sort ?? Storage.SortOrder.RankedByTextSearch;
         activeQuery.TagsRequired.UnionWith( Tags );
+
+        // Only what can be played here (MenuHelpers.WhyCantPlayHere), from the tags the publisher adds from a game's control modes
+        if ( Application.IsVR ) activeQuery.TagsRequired.Add( "VR" );
+        else activeQuery.TagsExcluded.Add( "VR Only" );
+
         page = null;
         Found = new();
         loading = false;
