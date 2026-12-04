@@ -53,6 +53,11 @@ public sealed unsafe partial class Device
 	/// <summary>Forget an image <see cref="AddExternalImage"/> added, once the GPU is done with it.</summary>
 	public void RemoveExternalImage( TextureHandle texture ) => RemoveExternalTexture( texture );
 
+	/// <summary>
+	/// A format's <c>VkFormat</c>, as <see cref="NativeTexture.Format"/> gives it, for libraries that choose formats in Vulkan's terms.
+	/// </summary>
+	public static int NativeFormatOf( Format format ) => (int)format.ToVk();
+
 	/// <summary>A texture's Vulkan image, default view and format, for <see cref="Native"/>'s users.</summary>
 	public NativeTexture NativeOf( TextureHandle texture )
 	{

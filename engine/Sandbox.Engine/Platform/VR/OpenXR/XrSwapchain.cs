@@ -8,12 +8,12 @@ namespace Sandbox.VR.OpenXR;
 /// </summary>
 internal sealed unsafe class XrSwapchain : IDisposable
 {
-	// VkFormat values: sRGB 8-bit colour, so the compositor decodes the gamma-encoded pixels the engine writes
-	const long VkFormatR8G8B8A8Srgb = 43;
-	const long VkFormatB8G8R8A8Srgb = 50;
+	// sRGB 8-bit colour, so the compositor decodes the gamma-encoded pixels the engine writes. Each with the engine format
+	// of the same channel order
+	static readonly (Format Texture, ImageFormat Eye)[] ColourFormats = [(Format.RGBA8Srgb, ImageFormat.RGBA8888), (Format.BGRA8Srgb, ImageFormat.BGRA8888)];
 
 	// 32-bit float depth, as Borealis draws it, so the eye's depth is copied in as it is
-	const long VkFormatD32Sfloat = 126;
+	static readonly (Format Texture, ImageFormat Eye)[] DepthFormats = [(Format.D32Float, ImageFormat.D32)];
 
 	readonly XrInstanceApi api;
 	readonly Device device;
@@ -38,8 +38,8 @@ internal sealed unsafe class XrSwapchain : IDisposable
 		Size = size;
 		IsDepth = depth;
 
-		var format = ChooseFormat( session, depth );
-		EyeFormat = depth ? ImageFormat.D32 : format == VkFormatB8G8R8A8Srgb ? ImageFormat.BGRA8888 : ImageFormat.RGBA8888;
+		var (textureFormat, eyeFormat) = ChooseFormat( session, depth );
+		EyeFormat = eyeFormat;
 
 		var info = new XrSwapchainCreateInfo
 		{
@@ -47,7 +47,7 @@ internal sealed unsafe class XrSwapchain : IDisposable
 			usageFlags = depth
 				? XrConst.SwapchainUsageDepthStencilAttachment | XrConst.SwapchainUsageTransferDst
 				: XrConst.SwapchainUsageColorAttachment | XrConst.SwapchainUsageTransferDst | XrConst.SwapchainUsageSampled,
-			format = format,
+			format = Device.NativeFormatOf( textureFormat ),
 			sampleCount = 1,
 			width = (uint)size.x,
 			height = (uint)size.y,
@@ -75,7 +75,6 @@ internal sealed unsafe class XrSwapchain : IDisposable
 				result.Check( "xrEnumerateSwapchainImages" );
 			}
 
-			var textureFormat = depth ? Format.D32Float : format == VkFormatB8G8R8A8Srgb ? Format.BGRA8Srgb : Format.RGBA8Srgb;
 			var textureInfo = TextureInfo.Texture2D( size.x, size.y, textureFormat, name: name );
 			textureInfo.Usage = depth ? TextureUsage.DepthTarget | TextureUsage.CopyDestination : TextureUsage.ColorTarget | TextureUsage.CopyDestination | TextureUsage.Sampled;
 
@@ -89,7 +88,7 @@ internal sealed unsafe class XrSwapchain : IDisposable
 		}
 	}
 
-	long ChooseFormat( ulong session, bool depth )
+	(Format Texture, ImageFormat Eye) ChooseFormat( ulong session, bool depth )
 	{
 		uint count = 0;
 		var result = api.xrEnumerateSwapchainFormats( session, 0, &count, null );
@@ -100,9 +99,13 @@ internal sealed unsafe class XrSwapchain : IDisposable
 		result.Check( "xrEnumerateSwapchainFormats" );
 
 		// The runtime lists what it prefers first
+		var candidates = depth ? DepthFormats : ColourFormats;
 		for ( var i = 0; i < count; i++ )
 		{
-			if ( depth ? formats[i] == VkFormatD32Sfloat : formats[i] is VkFormatR8G8B8A8Srgb or VkFormatB8G8R8A8Srgb ) return formats[i];
+			foreach ( var candidate in candidates )
+			{
+				if ( formats[i] == Device.NativeFormatOf( candidate.Texture ) ) return candidate;
+			}
 		}
 
 		if ( depth ) throw new XrException( "xrEnumerateSwapchainFormats (no 32-bit float depth format)", XrResult.ErrorSwapchainFormatUnsupported );

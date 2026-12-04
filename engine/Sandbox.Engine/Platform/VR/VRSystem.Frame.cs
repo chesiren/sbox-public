@@ -409,8 +409,8 @@ internal static partial class VRSystem
 
 		depthTargets =
 		[
-			Texture.CreateRenderTarget().WithSize( size.x, size.y ).WithFormat( ImageFormat.D32 ).Create( "VR left eye depth" ),
-			Texture.CreateRenderTarget().WithSize( size.x, size.y ).WithFormat( ImageFormat.D32 ).Create( "VR right eye depth" ),
+			Texture.CreateRenderTarget().WithSize( size.x, size.y ).WithFormat( depthChains[0].EyeFormat ).Create( "VR left eye depth" ),
+			Texture.CreateRenderTarget().WithSize( size.x, size.y ).WithFormat( depthChains[1].EyeFormat ).Create( "VR right eye depth" ),
 		];
 	}
 
