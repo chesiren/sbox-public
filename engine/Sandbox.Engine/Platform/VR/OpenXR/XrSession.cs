@@ -9,6 +9,11 @@ internal sealed unsafe class XrSession : IDisposable
 	readonly XrRuntime runtime;
 	XrInstanceApi Api => runtime.Api;
 
+	/// <summary>
+	/// The eyes a primary stereo view configuration has, left then right.
+	/// </summary>
+	public const int ViewCount = 2;
+
 	public ulong Handle { get; private set; }
 
 	/// <summary>
@@ -53,11 +58,10 @@ internal sealed unsafe class XrSession : IDisposable
 		{
 			(Space, SpaceType) = CreatePlaySpace();
 
-			var views = stackalloc XrViewConfigurationView[2];
-			views[0] = new XrViewConfigurationView { type = XrStructureType.ViewConfigurationView };
-			views[1] = new XrViewConfigurationView { type = XrStructureType.ViewConfigurationView };
+			var views = stackalloc XrViewConfigurationView[ViewCount];
+			for ( var i = 0; i < ViewCount; i++ ) views[i] = new XrViewConfigurationView { type = XrStructureType.ViewConfigurationView };
 			uint count = 0;
-			Api.xrEnumerateViewConfigurationViews( runtime.Instance, runtime.SystemId, XrViewConfigurationType.PrimaryStereo, 2, &count, views ).Check( "xrEnumerateViewConfigurationViews" );
+			Api.xrEnumerateViewConfigurationViews( runtime.Instance, runtime.SystemId, XrViewConfigurationType.PrimaryStereo, ViewCount, &count, views ).Check( "xrEnumerateViewConfigurationViews" );
 
 			EyeSize = new Vector2Int( (int)views[0].recommendedImageRectWidth, (int)views[0].recommendedImageRectHeight );
 			MaxEyeSize = new Vector2Int( (int)views[0].maxImageRectWidth, (int)views[0].maxImageRectHeight );
@@ -154,7 +158,7 @@ internal sealed unsafe class XrSession : IDisposable
 		{
 			type = XrStructureType.CompositionLayerProjection,
 			space = Space,
-			viewCount = 2,
+			viewCount = ViewCount,
 			views = views,
 		};
 
@@ -181,12 +185,11 @@ internal sealed unsafe class XrSession : IDisposable
 
 		var info = new XrViewLocateInfo { type = XrStructureType.ViewLocateInfo, viewConfigurationType = XrViewConfigurationType.PrimaryStereo, displayTime = time, space = Space };
 		var state = new XrViewState { type = XrStructureType.ViewState };
-		var views = stackalloc XrView[2];
-		views[0] = new XrView { type = XrStructureType.View };
-		views[1] = new XrView { type = XrStructureType.View };
+		var views = stackalloc XrView[ViewCount];
+		for ( var i = 0; i < ViewCount; i++ ) views[i] = new XrView { type = XrStructureType.View };
 
 		uint count = 0;
-		if ( !Api.xrLocateViews( Handle, &info, &state, 2, &count, views ).Report( "xrLocateViews" ) || count < 2 ) return false;
+		if ( !Api.xrLocateViews( Handle, &info, &state, ViewCount, &count, views ).Report( "xrLocateViews" ) || count < ViewCount ) return false;
 
 		const ulong valid = XrConst.ViewStateOrientationValid | XrConst.ViewStatePositionValid;
 		if ( (state.viewStateFlags & valid) != valid ) return false;

@@ -75,8 +75,8 @@ internal sealed partial class SceneBridge
 			// The eyes as late as can be; the head the game placed the camera at stays the game's
 			var eyes = VRSystem.LatchViews( game );
 
-			var views = stackalloc XrCompositionLayerProjectionView[2];
-			var depths = stackalloc XrCompositionLayerDepthInfoKHR[2];
+			var views = stackalloc XrCompositionLayerProjectionView[XrSession.ViewCount];
+			var depths = stackalloc XrCompositionLayerDepthInfoKHR[XrSession.ViewCount];
 			var submitted = false;
 			try
 			{

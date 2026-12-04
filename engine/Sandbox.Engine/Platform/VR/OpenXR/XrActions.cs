@@ -16,17 +16,22 @@ internal sealed unsafe class XrActions : IDisposable
 	ulong actionSet;
 	readonly Dictionary<string, (ulong Handle, XrActionType Type)> actions = new();
 
+	/// <summary>
+	/// The hands actions are read for, left then right: the subaction paths every action has.
+	/// </summary>
+	public const int HandCount = 2;
+
 	/// <summary>The hands' paths, left then right.</summary>
-	readonly ulong[] hands = new ulong[2];
+	readonly ulong[] hands = new ulong[HandCount];
 
 	/// <summary>Each pose action's space per hand.</summary>
 	readonly Dictionary<string, ulong[]> poseSpaces = new();
 
 	/// <summary>Hand trackers, left then right, when the runtime tracks hands.</summary>
-	readonly ulong[] handTrackers = new ulong[2];
+	readonly ulong[] handTrackers = new ulong[HandCount];
 
 	/// <summary>Each hand's interaction profile, such as <c>/interaction_profiles/oculus/touch_controller</c>, or null.</summary>
-	public string[] Profiles { get; } = new string[2];
+	public string[] Profiles { get; } = new string[HandCount];
 
 	public XrActions( XrRuntime runtime, XrActionManifest manifest, Action<string> warn )
 	{
@@ -46,7 +51,7 @@ internal sealed unsafe class XrActions : IDisposable
 		{
 			foreach ( var action in manifest.Actions )
 			{
-				var info = new XrActionCreateInfo { type = XrStructureType.ActionCreateInfo, actionType = action.Type, countSubactionPaths = 2, subactionPaths = subactions };
+				var info = new XrActionCreateInfo { type = XrStructureType.ActionCreateInfo, actionType = action.Type, countSubactionPaths = (uint)hands.Length, subactionPaths = subactions };
 				Xr.WriteString( action.Name, info.actionName, XrConst.MaxActionNameSize );
 				Xr.WriteString( action.LocalizedName, info.localizedActionName, XrConst.MaxLocalizedActionNameSize );
 
@@ -70,8 +75,8 @@ internal sealed unsafe class XrActions : IDisposable
 		{
 			if ( action.Type != XrActionType.PoseInput ) continue;
 
-			var spaces = new ulong[2];
-			for ( var hand = 0; hand < 2; hand++ )
+			var spaces = new ulong[hands.Length];
+			for ( var hand = 0; hand < hands.Length; hand++ )
 			{
 				var info = new XrActionSpaceCreateInfo { type = XrStructureType.ActionSpaceCreateInfo, action = action.Handle, subactionPath = hands[hand], poseInActionSpace = XrPosef.Identity };
 				ulong space = 0;
@@ -134,7 +139,7 @@ internal sealed unsafe class XrActions : IDisposable
 
 	void CreateHandTrackers( Action<string> warn )
 	{
-		for ( var hand = 0; hand < 2; hand++ )
+		for ( var hand = 0; hand < handTrackers.Length; hand++ )
 		{
 			var info = new XrHandTrackerCreateInfoEXT { type = XrStructureType.HandTrackerCreateInfoEXT, hand = hand == 0 ? XrHandEXT.Left : XrHandEXT.Right, handJointSet = 0 };
 			ulong tracker = 0;
@@ -165,7 +170,7 @@ internal sealed unsafe class XrActions : IDisposable
 	{
 		if ( session is null ) return;
 
-		for ( var hand = 0; hand < 2; hand++ )
+		for ( var hand = 0; hand < Profiles.Length; hand++ )
 		{
 			var state = new XrInteractionProfileState { type = XrStructureType.InteractionProfileState };
 			Profiles[hand] = Api.xrGetCurrentInteractionProfile( session.Handle, hands[hand], &state ).Succeeded()
@@ -264,7 +269,7 @@ internal sealed unsafe class XrActions : IDisposable
 	{
 		if ( session is null ) return;
 
-		for ( var hand = 0; hand < 2; hand++ )
+		for ( var hand = 0; hand < handTrackers.Length; hand++ )
 		{
 			if ( handTrackers[hand] != 0 ) Api.xrDestroyHandTrackerEXT( handTrackers[hand] );
 			handTrackers[hand] = 0;

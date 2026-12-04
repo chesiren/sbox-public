@@ -254,8 +254,8 @@ internal static partial class VRSystem
 		{
 			if ( Session is null ) return;
 
-			var again = stackalloc XrCompositionLayerProjectionView[2];
-			var againDepths = stackalloc XrCompositionLayerDepthInfoKHR[2];
+			var again = stackalloc XrCompositionLayerProjectionView[XrSession.ViewCount];
+			var againDepths = stackalloc XrCompositionLayerDepthInfoKHR[XrSession.ViewCount];
 			if ( views is not null ) KeepLastLayer( views );
 			else if ( lastLayer.Valid ) views = LastLayer( again, againDepths );
 
@@ -326,11 +326,16 @@ internal static partial class VRSystem
 	static XrSwapchain[] depthChains;
 	static Texture[] depthTargets;
 
+	/// <summary>
+	/// Where an eye is in the per-eye arrays, left then right, as OpenXR orders its views.
+	/// </summary>
+	static int EyeIndex( VREye eye ) => eye == VREye.Right ? 1 : 0;
+
 	/// <summary>An eye's render target, the size and channel order of its swap chain's images. Null before the swap chains are made.</summary>
-	internal static Texture EyeTarget( VREye eye ) => eyeTargets?[eye == VREye.Right ? 1 : 0];
+	internal static Texture EyeTarget( VREye eye ) => eyeTargets?[EyeIndex( eye )];
 
 	/// <summary>Where an eye's depth goes for the compositor, or null when it takes none (<see cref="SubmitDepth"/>).</summary>
-	internal static Texture EyeDepthTarget( VREye eye ) => SubmitDepth ? depthTargets?[eye == VREye.Right ? 1 : 0] : null;
+	internal static Texture EyeDepthTarget( VREye eye ) => SubmitDepth ? depthTargets?[EyeIndex( eye )] : null;
 
 	/// <summary>
 	/// On the render thread, in a frame begun for it: make the swap chains and eye targets the first time. False if they
@@ -432,7 +437,7 @@ internal static partial class VRSystem
 		var device = backend.Device;
 
 		var withDepth = depthChains is not null && depthTargets is not null && SubmitDepth;
-		var count = withDepth ? 4 : 2;
+		var count = withDepth ? swapchains.Length + depthChains.Length : swapchains.Length;
 		Span<Borealis.Vulkan.TextureHandle> images = stackalloc Borealis.Vulkan.TextureHandle[count];
 		var acquired = 0;
 		try
@@ -447,7 +452,7 @@ internal static partial class VRSystem
 
 			using ( Graphics.Scope.CreateOn( backend ) )
 			{
-				for ( var i = 0; i < count; i++ ) backend.CopyToXrImage( i < 2 ? eyeTargets[i] : depthTargets[i - 2], images[i], depth: i >= 2 );
+				for ( var i = 0; i < count; i++ ) backend.CopyToXrImage( i < eyeTargets.Length ? eyeTargets[i] : depthTargets[i - eyeTargets.Length], images[i], depth: i >= eyeTargets.Length );
 			}
 
 			device.Flush();
@@ -465,7 +470,7 @@ internal static partial class VRSystem
 
 		if ( withDepth )
 		{
-			for ( var i = 0; i < 2; i++ )
+			for ( var i = 0; i < depthChains.Length; i++ )
 			{
 				depths[i] = DepthInfo( depthChains[i].SubImage, zNear, zFar, WorldScale );
 				views[i].next = &depths[i];
@@ -476,7 +481,7 @@ internal static partial class VRSystem
 	}
 
 	/// <summary>The colour swap chains, then the depth ones.</summary>
-	static XrSwapchain ChainAt( int i ) => i < 2 ? swapchains[i] : depthChains[i - 2];
+	static XrSwapchain ChainAt( int i ) => i < swapchains.Length ? swapchains[i] : depthChains[i - swapchains.Length];
 
 	/// <summary>
 	/// What an eye's depth means to the compositor. Borealis draws reverse-Z, the scene from depth 1 at the near plane down

@@ -229,7 +229,7 @@ internal static partial class VRSystem
 			return;
 
 		Actions.UpdateProfiles();
-		for ( var hand = 0; hand < 2; hand++ )
+		for ( var hand = 0; hand < Actions.Profiles.Length; hand++ )
 		{
 			Log.Trace( $"{(hand == 0 ? "Left" : "Right")} hand: {Actions.Profiles[hand] ?? "nothing"}" );
 		}
@@ -317,7 +317,7 @@ internal static partial class VRSystem
 	/// it holds (<see cref="MotionRange.Controller"/>). Fully tracked when no controller is held, as with hand tracking.
 	/// </summary>
 	// Each hand's joints for each motion range, located once a frame: finger curls read them five times over
-	static readonly (long Time, InputPoseHandState State)[] handCache = new (long, InputPoseHandState)[4];
+	static readonly (long Time, InputPoseHandState State)[] handCache = new (long, InputPoseHandState)[XrActions.HandCount * 2];
 
 	internal static InputPoseHandState GetHandPoseState( InputSource source, MotionRange motionRange )
 	{
