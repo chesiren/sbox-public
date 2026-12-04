@@ -27,7 +27,7 @@ internal static unsafe class Xr
 
 		// The engine's own, then one on the system's search path (Linux distributions install it by its soname)
 		string[] paths = OperatingSystem.IsLinux()
-			? [Path.GetFullPath( Path.Combine( NetCore.NativeDllPath, LoaderName ) ), LoaderName, "libopenxr_loader.so.1"]
+			? [Path.GetFullPath( Path.Combine( NetCore.NativeDllPath, LoaderName ) ), LoaderName, $"{LoaderName}.1"]
 			: [Path.GetFullPath( Path.Combine( NetCore.NativeDllPath, LoaderName ) ), LoaderName];
 
 		nint handle = 0;
@@ -51,7 +51,7 @@ internal static unsafe class Xr
 	/// <summary>An entry point, or zero when the runtime doesn't have it (an extension that isn't enabled).</summary>
 	public static nint GetProc( ulong instance, string name )
 	{
-		Span<byte> utf8 = stackalloc byte[128];
+		Span<byte> utf8 = stackalloc byte[Encoding.UTF8.GetByteCount( name ) + 1];
 		var length = Encoding.UTF8.GetBytes( name, utf8 );
 		utf8[length] = 0;
 
@@ -265,7 +265,11 @@ internal sealed unsafe class XrInstanceApi
 
 	public ulong StringToPath( string path )
 	{
-		Span<byte> utf8 = stackalloc byte[256];
+		// The limit counts the terminator
+		if ( Encoding.UTF8.GetByteCount( path ) >= XrConst.MaxPathLength )
+			throw new XrException( $"xrStringToPath( \"{path}\" )", XrResult.ErrorPathFormatInvalid );
+
+		Span<byte> utf8 = stackalloc byte[XrConst.MaxPathLength];
 		var length = Encoding.UTF8.GetBytes( path, utf8 );
 		utf8[length] = 0;
 

@@ -138,7 +138,7 @@ internal static partial class VRSystem
 		}
 	}
 
-	static string FormatVersion( ulong xrVersion ) => $"{xrVersion >> 48}.{(xrVersion >> 32) & 0xffff}";
+	static string FormatVersion( ulong xrVersion ) => $"{XrConst.VersionMajor( xrVersion )}.{XrConst.VersionMinor( xrVersion )}";
 
 	[ConCmd( "vr_info", ConVarFlags.Protected )]
 	public static void VrInfoConCommand()

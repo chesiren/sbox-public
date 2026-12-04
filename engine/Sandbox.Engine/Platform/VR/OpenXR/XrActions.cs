@@ -141,7 +141,7 @@ internal sealed unsafe class XrActions : IDisposable
 	{
 		for ( var hand = 0; hand < handTrackers.Length; hand++ )
 		{
-			var info = new XrHandTrackerCreateInfoEXT { type = XrStructureType.HandTrackerCreateInfoEXT, hand = hand == 0 ? XrHandEXT.Left : XrHandEXT.Right, handJointSet = 0 };
+			var info = new XrHandTrackerCreateInfoEXT { type = XrStructureType.HandTrackerCreateInfoEXT, hand = hand == 0 ? XrHandEXT.Left : XrHandEXT.Right, handJointSet = XrConst.HandJointSetDefault };
 			ulong tracker = 0;
 			var result = Api.xrCreateHandTrackerEXT( session.Handle, &info, &tracker );
 			if ( !result.Succeeded() )
@@ -230,7 +230,7 @@ internal sealed unsafe class XrActions : IDisposable
 		var vibration = new XrHapticVibration
 		{
 			type = XrStructureType.HapticVibration,
-			duration = durationSeconds <= 0 ? XrConst.MinHapticDuration : (long)(durationSeconds * 1e9),
+			duration = durationSeconds <= 0 ? XrConst.MinHapticDuration : TimeSpan.FromSeconds( durationSeconds ).Ticks * TimeSpan.NanosecondsPerTick,
 			frequency = frequency <= 0 ? XrConst.FrequencyUnspecified : frequency,
 			amplitude = Math.Clamp( amplitude, 0, 1 ),
 		};

@@ -192,7 +192,9 @@ internal static class XrConst
 	public const int MaxLocalizedActionSetNameSize = 128;
 	public const int MaxActionNameSize = 64;
 	public const int MaxLocalizedActionNameSize = 128;
+	public const int MaxPathLength = 256;
 	public const int HandJointCount = 26;
+	public const int HandJointSetDefault = 0;
 
 	public const ulong NullPath = 0;
 	public const long InfiniteDuration = 0x7fffffffffffffff;
@@ -219,4 +221,10 @@ internal static class XrConst
 
 	/// <summary><c>XR_MAKE_VERSION</c>.</summary>
 	public static ulong MakeVersion( ulong major, ulong minor, ulong patch ) => (major << 48) | (minor << 32) | patch;
+
+	/// <summary><c>XR_VERSION_MAJOR</c>.</summary>
+	public static ulong VersionMajor( ulong version ) => version >> 48;
+
+	/// <summary><c>XR_VERSION_MINOR</c>.</summary>
+	public static ulong VersionMinor( ulong version ) => (version >> 32) & 0xffff;
 }

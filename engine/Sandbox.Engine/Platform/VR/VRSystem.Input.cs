@@ -304,8 +304,8 @@ internal static partial class VRSystem
 	/// <summary>An angular velocity, as an axis scaled by degrees a second, in the <see cref="Angles"/> per second games read.</summary>
 	internal static Angles ToAnglesPerSecond( Vector3 angularVelocity )
 	{
+		if ( angularVelocity.IsNearZeroLength ) return Angles.Zero;
 		var rate = angularVelocity.Length;
-		if ( rate < 1e-4f ) return Angles.Zero;
 
 		// The rotation over a short step, as the finite difference fpxr's games got measured it
 		const float step = 0.001f;
