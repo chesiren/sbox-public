@@ -96,7 +96,6 @@ internal enum XrStructureType
 	FrameState = 44,
 	FrameBeginInfo = 46,
 	CompositionLayerProjectionView = 48,
-	EventDataEventsLost = 49,
 	InteractionProfileSuggestedBinding = 51,
 	EventDataInteractionProfileChanged = 52,
 	InteractionProfileState = 53,
@@ -107,7 +106,6 @@ internal enum XrStructureType
 	HapticActionInfo = 59,
 	SessionActionSetsAttachInfo = 60,
 	ActionsSyncInfo = 61,
-	DebugUtilsMessengerCallbackDataEXT = 1000019001,
 	DebugUtilsMessengerCreateInfoEXT = 1000019002,
 	GraphicsBindingVulkanKHR = 1000025000,
 	SwapchainImageVulkanKHR = 1000025001,
@@ -118,7 +116,6 @@ internal enum XrStructureType
 	HandJointLocationsEXT = 1000051003,
 	HandJointsMotionRangeInfoEXT = 1000080000,
 	CompositionLayerDepthInfoKHR = 1000010000,
-	EventDataDisplayRefreshRateChangedFB = 1000101000,
 }
 
 internal enum XrFormFactor
@@ -138,7 +135,6 @@ internal enum XrEnvironmentBlendMode
 
 internal enum XrReferenceSpaceType
 {
-	View = 1,
 	Local = 2,
 	Stage = 3,
 	LocalFloor = 1000426000,

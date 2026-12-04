@@ -24,8 +24,6 @@ internal sealed unsafe class XrSwapchain : IDisposable
 	/// <summary>The engine format the eye renders in, with the swap chain's channel order, so the copy is bit for bit.</summary>
 	public ImageFormat EyeFormat { get; }
 
-	public bool IsDepth { get; }
-
 	TextureHandle[] images = [];
 
 	/// <summary>The image acquired and waited for this frame, or -1.</summary>
@@ -36,7 +34,6 @@ internal sealed unsafe class XrSwapchain : IDisposable
 		this.api = api;
 		this.device = device;
 		Size = size;
-		IsDepth = depth;
 
 		var (textureFormat, eyeFormat) = ChooseFormat( session, depth );
 		EyeFormat = eyeFormat;

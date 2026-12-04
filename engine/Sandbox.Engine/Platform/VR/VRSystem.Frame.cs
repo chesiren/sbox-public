@@ -515,8 +515,6 @@ internal static partial class VRSystem
 
 		BorealisVulkanRenderBackend.JoinRenderThread();
 		DestroyEyes();
-		EyeRenderTargetSize = size;
-		Log.Trace( $"Eye render target dims: {EyeRenderTargetSize}" );
 	}
 
 	/// <summary>The swap chains and eye targets the session's frames drew with, let go with the session.</summary>

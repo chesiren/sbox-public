@@ -27,8 +27,6 @@ internal static partial class VRSystem
 	public static float RefreshRate { get; private set; }
 	public static List<TrackedDevice> TrackedDevices { get; private set; } = new();
 
-	internal static Vector2 EyeRenderTargetSize { get; private set; }
-
 	public static float WorldScale { get; set; } = 1.0f;
 	public static bool HasHeadset { get; private set; }
 
@@ -152,7 +150,7 @@ internal static partial class VRSystem
 		Log.Info( $"Runtime: '{Runtime.RuntimeName}'" );
 		Log.Info( $"Refresh rate: {RefreshRate}Hz" );
 		Log.Info( $"Distance between eyes (IPD): {IPD} inches ({IPD.InchToMillimeter()}mm)" );
-		Log.Info( $"Render target size: {EyeRenderTargetSize}" );
+		Log.Info( $"Eye size: {EyeSize}" );
 		Log.Info( $"System name: '{GetSystemName()}'" );
 		Log.Info( $"Session state: {SessionState}" );
 		Log.Info( $"Tracking space: {Session?.SpaceType}" );
@@ -266,11 +264,9 @@ internal static partial class VRSystem
 			}
 		}
 
-		EyeRenderTargetSize = EyeSize;
 		Reset();
 		AttachActions();
 
-		Log.Trace( $"Eye render target dims: {EyeRenderTargetSize}" );
 		Log.Trace( $"Tracking space: {Session.SpaceType}" );
 	}
 

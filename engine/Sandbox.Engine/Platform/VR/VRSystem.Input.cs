@@ -93,9 +93,7 @@ internal static partial class VRSystem
 		{ "knuckles", TrackedControllerType.ValveKnuckles },
 		{ "index_controller", TrackedControllerType.ValveKnuckles },
 		{ "holographic_controller", TrackedControllerType.WindowsMixedReality },
-		{ "motion_controller", TrackedControllerType.WindowsMixedReality },
 		{ "hpmotioncontroller", TrackedControllerType.HPReverbG2 },
-		{ "reverb_g2_controller", TrackedControllerType.HPReverbG2 },
 		{ "generic_tracked", TrackedControllerType.Generic },
 	};
 

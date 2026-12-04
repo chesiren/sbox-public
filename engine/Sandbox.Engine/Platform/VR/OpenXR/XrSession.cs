@@ -28,9 +28,6 @@ internal sealed unsafe class XrSession : IDisposable
 	/// <summary>Between <c>xrBeginSession</c> and <c>xrEndSession</c>: frames can be waited for, begun and ended.</summary>
 	public bool IsRunning { get; private set; }
 
-	/// <summary>What fpxr called ready: from READY to FOCUSED, frames are shown.</summary>
-	public bool IsReady => State >= SessionState.Ready && State <= SessionState.Focused;
-
 	/// <summary>An eye's recommended render size.</summary>
 	public Vector2Int EyeSize { get; }
 	public Vector2Int MaxEyeSize { get; }
