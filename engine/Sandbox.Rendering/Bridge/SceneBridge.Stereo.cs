@@ -131,7 +131,7 @@ internal sealed partial class SceneBridge
 		s.HeadSetup = headSetup;
 		s.EyeSize = eyeSize;
 		s.HeadViewFilled = false;
-		s.ReflectionScale = VRSystem.EyeReflectionScale;
+		s.ReflectionScale = VRSystem.ReflectionScale;
 		s.MeteredExposure = null;
 		s.SharedExposure = null;
 		stereo = s;

@@ -217,7 +217,6 @@ public class OpenXRTest
 
 		Assert.AreEqual( recommended, VRSystem.EyeSizeFor( recommended, max, 1.0f ) );
 		Assert.AreEqual( new Vector2Int( 1000, 1100 ), VRSystem.EyeSizeFor( recommended, max, 0.5f ) );
-		Assert.AreEqual( new Vector2Int( 1000, 1100 ), VRSystem.EyeSizeFor( recommended, max, 0.1f ), "below 0.5 is 0.5" );
 		Assert.AreEqual( new Vector2Int( 3000, 3000 ), VRSystem.EyeSizeFor( recommended, max, 2.0f ), "no bigger than the runtime allows" );
 		Assert.AreEqual( new Vector2Int( 4000, 4400 ), VRSystem.EyeSizeFor( recommended, default, 2.0f ), "no limit when the runtime gives none" );
 	}
@@ -266,16 +265,29 @@ public class OpenXRTest
 			Assert.IsNull( VRSystem.EyeUpscaling );
 
 			VRSystem.Upscaling = 2;
-			VRSystem.UpscalingScale = 0.1f;
-			Assert.AreEqual( (BorealisVulkanUpscaler.Mode.Fsr1, BorealisVulkanUpscaler.QualityScale( 0 )), VRSystem.EyeUpscaling );
-
-			VRSystem.Upscaling = 9;
 			VRSystem.UpscalingScale = 0.5f;
-			Assert.AreEqual( (BorealisVulkanUpscaler.Mode.Dlss, 0.5f), VRSystem.EyeUpscaling );
+			Assert.AreEqual( (BorealisVulkanUpscaler.Mode.Fsr1, 0.5f), VRSystem.EyeUpscaling );
 		}
 		finally
 		{
 			(VRSystem.Upscaling, VRSystem.UpscalingScale) = (upscaling, scale);
 		}
+	}
+
+	[TestMethod]
+	public void SettingsKeepToTheirRanges()
+	{
+		// The console and saved values clamp to these, so the settings' readers don't clamp again
+		static (float Min, float Max) Range( string property )
+		{
+			var attribute = typeof( VRSystem ).GetProperty( property ).GetCustomAttributes( typeof( ConVarAttribute ), false ).Cast<ConVarAttribute>().Single();
+			return (attribute.Min, attribute.Max);
+		}
+
+		Assert.AreEqual( (1f, 8f), Range( nameof( VRSystem.Msaa ) ) );
+		Assert.AreEqual( (0.5f, 2f), Range( nameof( VRSystem.RenderScale ) ) );
+		Assert.AreEqual( (0.25f, 1f), Range( nameof( VRSystem.ReflectionScale ) ) );
+		Assert.AreEqual( (0f, (float)BorealisVulkanUpscaler.Mode.Dlss), Range( nameof( VRSystem.Upscaling ) ) );
+		Assert.AreEqual( (BorealisVulkanUpscaler.QualityScale( 0 ), 1f), Range( nameof( VRSystem.UpscalingScale ) ) );
 	}
 }
